@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Budgie Age Marker Lookup</title>
+  <meta name="description" content="A filterable budgie age reference for comparing life stage, forehead bars, iris rings, beak, cere, feet, and development clues.">
+  <style>
+    :root{
+      --bg:#f5f8f7;
+      --card:#ffffff;
+      --ink:#17352f;
+      --muted:#5d746f;
+      --line:#dce8e4;
+      --green:#1f7a5b;
+      --green2:#dff3eb;
+      --amber:#a45d00;
+      --amber2:#fff0d6;
+      --red:#9c3b36;
+      --red2:#fde8e6;
+      --blue:#255f85;
+      --blue2:#e7f2fa;
+      --shadow:0 10px 28px rgba(23,53,47,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#eef7f3 0,#f8faf9 260px,var(--bg) 100%);
+      line-height:1.5;
+    }
+    a{color:var(--green);text-underline-offset:3px}
+    .wrap{width:min(1180px,calc(100% - 28px));margin:0 auto}
+    header{padding:56px 0 28px}
+    .eyebrow{
+      display:inline-block;padding:6px 10px;border-radius:999px;
+      background:var(--green2);color:var(--green);font-size:.78rem;
+      font-weight:800;letter-spacing:.06em;text-transform:uppercase
+    }
+    h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.03;margin:14px 0 12px;letter-spacing:-.035em}
+    .lead{max-width:850px;color:var(--muted);font-size:1.05rem;margin:0}
+    .quick{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 30px
+    }
+    .quick .item{
+      background:var(--card);border:1px solid var(--line);border-radius:16px;
+      padding:16px;box-shadow:var(--shadow)
+    }
+    .quick strong{display:block;font-size:.9rem;margin-bottom:4px}
+    .quick span{color:var(--muted);font-size:.9rem}
+    .panel{
+      background:var(--card);border:1px solid var(--line);border-radius:18px;
+      box-shadow:var(--shadow);padding:18px;margin:18px 0
+    }
+    .panel h2{margin:0 0 5px;font-size:1.25rem}
+    .panel p{margin:0;color:var(--muted)}
+    .controls{
+      display:grid;grid-template-columns:1.5fr repeat(3,1fr) auto;gap:10px;
+      margin-top:15px
+    }
+    label{font-size:.78rem;font-weight:800;color:var(--muted);display:block;margin:0 0 5px}
+    input,select,button{
+      width:100%;min-height:42px;border:1px solid #cfded9;border-radius:10px;
+      background:#fff;color:var(--ink);padding:9px 11px;font:inherit
+    }
+    input:focus,select:focus,button:focus{outline:3px solid rgba(31,122,91,.15);border-color:var(--green)}
+    button{cursor:pointer;font-weight:800;background:var(--ink);color:#fff;border-color:var(--ink);align-self:end}
+    button:hover{background:#244b43}
+    .resultsline{margin:13px 0 0;color:var(--muted);font-size:.88rem}
+    .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+    table{border-collapse:collapse;width:100%;min-width:1120px;background:#fff}
+    th,td{padding:12px 11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+    th{
+      position:sticky;top:0;background:#edf6f2;color:#284a42;font-size:.78rem;
+      text-transform:uppercase;letter-spacing:.04em;z-index:1
+    }
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fbfdfc}
+    td{font-size:.89rem}
+    .age{font-weight:900;white-space:nowrap}
+    .stage{
+      display:inline-flex;padding:4px 8px;border-radius:999px;background:var(--blue2);
+      color:var(--blue);font-size:.76rem;font-weight:800;white-space:nowrap
+    }
+    .badge{
+      display:inline-flex;padding:3px 7px;border-radius:999px;font-size:.72rem;
+      font-weight:800;white-space:nowrap
+    }
+    .high{background:var(--green2);color:var(--green)}
+    .medium{background:var(--amber2);color:var(--amber)}
+    .low{background:var(--red2);color:var(--red)}
+    .muted{color:var(--muted)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    .legend div{padding:12px;border-radius:12px;border:1px solid var(--line)}
+    .legend strong{display:block;margin-bottom:2px}
+    ul{margin:10px 0 0;padding-left:20px}
+    li{margin:7px 0}
+    .source{
+      margin:20px 0 48px;padding:14px 16px;border-left:4px solid var(--green);
+      background:#edf6f2;color:#365d54;border-radius:0 10px 10px 0;font-size:.9rem
+    }
+    footer{padding:0 0 42px;color:var(--muted);font-size:.82rem}
+    .hide{display:none}
+    @media(max-width:900px){
+      .quick{grid-template-columns:1fr 1fr}
+      .controls{grid-template-columns:1fr 1fr}
+      .controls .search{grid-column:1/-1}
+      .grid2{grid-template-columns:1fr}
+    }
+    @media(max-width:560px){
+      header{padding-top:36px}
+      .quick,.controls,.legend{grid-template-columns:1fr}
+      .controls .search{grid-column:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Budgerigar quick reference</span>
+      <h1>Budgie Age Marker Lookup</h1>
+      <p class="lead">Filter age bands by visible clues and compare forehead bars, eyes, beak, cere, feet, development, and care focus side by side. Use several markers together; no single visual trait can reliably give an exact hatch date.</p>
+
+      <section class="quick" aria-label="Quick reference">
+        <div class="item"><strong>Bars reach the cere</strong><span>Usually points to a juvenile before the first major head molt.</span></div>
+        <div class="item"><strong>Clearer forehead</strong><span>Often appears after the first molt, around the 3–4 month transition.</span></div>
+        <div class="item"><strong>Light iris ring</strong><span>Supports an older juvenile/adult estimate when the mutation develops one.</span></div>
+        <div class="item"><strong>Exact age needed?</strong><span>Use a hatch record, breeder record, or leg-band documentation.</span></div>
+      </section>
+    </header>
+
+    <section class="panel">
+      <h2>Filter the age matrix</h2>
+      <p>Choose what you can actually observe. The table narrows to the age bands that best match those clues.</p>
+
+      <div class="controls">
+        <div class="search">
+          <label for="q">Search any clue</label>
+          <input id="q" type="search" placeholder="e.g. dark eyes, bars, weaning, iris ring">
+        </div>
+        <div>
+          <label for="stage">Life stage</label>
+          <select id="stage">
+            <option value="">All stages</option>
+            <option>Hatchling / nestling</option>
+            <option>Fledgling / weaning</option>
+            <option>Juvenile</option>
+            <option>Young adult</option>
+            <option>Adult</option>
+            <option>Senior</option>
+          </select>
+        </div>
+        <div>
+          <label for="bars">Forehead bars</label>
+          <select id="bars">
+            <option value="">Any</option>
+            <option value="to-cere">Reach cere / strong juvenile bars</option>
+            <option value="changing">Receding / first-molt transition</option>
+            <option value="clear">Clear adult-style forehead</option>
+            <option value="na">Not useful / variable</option>
+          </select>
+        </div>
+        <div>
+          <label for="eyes">Eye clue</label>
+          <select id="eyes">
+            <option value="">Any</option>
+            <option value="dark">Dark eye / no obvious ring</option>
+            <option value="forming">Iris ring beginning</option>
+            <option value="light">Clear light iris ring</option>
+            <option value="variable">Variable / mutation-dependent</option>
+          </select>
+        </div>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="resultsline"><span id="count">11</span> age bands shown.</div>
+
+      <div class="tablewrap">
+        <table id="ageTable">
+          <thead>
+            <tr>
+              <th>Approx. age</th>
+              <th>Stage</th>
+              <th>Forehead / head bars</th>
+              <th>Eyes / iris</th>
+              <th>Beak clue</th>
+              <th>Cere clue</th>
+              <th>Feet clue</th>
+              <th>Development / behavior</th>
+              <th>Care focus</th>
+              <th>Age-estimate usefulness</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-stage="Hatchling / nestling" data-bars="na" data-eyes="dark">
+              <td class="age">0–2 weeks</td>
+              <td><span class="stage">Hatchling / nestling</span></td>
+              <td>Not a useful age marker yet; juvenile plumage is still developing.</td>
+              <td>Eyes are closed initially, then open; iris-ring aging is not useful here.</td>
+              <td>Very young beak can appear dark.</td>
+              <td>Too immature for adult sex-color expectations.</td>
+              <td>Very soft/smooth; not useful for precise aging.</td>
+              <td>Fully dependent on parents or expert hand-rearing care.</td>
+              <td>Warmth, feeding, hygiene, weight monitoring; seek avian guidance for orphaned chicks.</td>
+              <td><span class="badge medium">Medium</span> if hatch/development history is known</td>
+            </tr>
+
+            <tr data-stage="Hatchling / nestling" data-bars="na" data-eyes="dark">
+              <td class="age">2–4 weeks</td>
+              <td><span class="stage">Hatchling / nestling</span></td>
+              <td>Juvenile barring becomes more visible as head feathers develop.</td>
+              <td>Dark juvenile-looking eyes.</td>
+              <td>Dark coloration may still be present and begins fading.</td>
+              <td>Juvenile coloration; not reliable for age by itself.</td>
+              <td>Smooth.</td>
+              <td>Rapid feather growth; still dependent.</td>
+              <td>Safe nest environment, steady growth, appropriate feeding.</td>
+              <td><span class="badge medium">Medium</span> when several development clues agree</td>
+            </tr>
+
+            <tr data-stage="Fledgling / weaning" data-bars="to-cere" data-eyes="dark">
+              <td class="age">1–2 months</td>
+              <td><span class="stage">Fledgling / weaning</span></td>
+              <td>Strong juvenile bars commonly extend down toward the cere.</td>
+              <td>Usually dark with no obvious pale iris ring.</td>
+              <td>Dark juvenile beak color is fading.</td>
+              <td>Juvenile pink/purplish or pale tones may occur; mutation and sex matter.</td>
+              <td>Smooth.</td>
+              <td>Feathered, fledging, learning to eat independently.</td>
+              <td>Support safe weaning; offer appropriate foods without forcing abrupt diet changes.</td>
+              <td><span class="badge high">High</span> for broad juvenile vs. adult separation</td>
+            </tr>
+
+            <tr data-stage="Fledgling / weaning" data-bars="to-cere" data-eyes="dark">
+              <td class="age">2–3 months</td>
+              <td><span class="stage">Fledgling / weaning</span></td>
+              <td>Juvenile bars usually still prominent before the first head molt.</td>
+              <td>Typically dark; obvious adult iris ring usually absent.</td>
+              <td>Beak is approaching adult coloration.</td>
+              <td>Starting to shift toward sex-linked adult appearance, but still variable.</td>
+              <td>Smooth.</td>
+              <td>Weaning/independence stage; active and curious.</td>
+              <td>Gentle socialization, balanced diet transition, safe exploration.</td>
+              <td><span class="badge high">High</span> when bars + dark eyes agree</td>
+            </tr>
+
+            <tr data-stage="Juvenile" data-bars="changing" data-eyes="dark">
+              <td class="age">3–4 months</td>
+              <td><span class="stage">Juvenile</span></td>
+              <td>First-molt transition: forehead bars begin receding, leaving a clearer cap.</td>
+              <td>Often still mostly dark; subtle iris change may begin later.</td>
+              <td>Usually adult-colored rather than dark juvenile beak.</td>
+              <td>Sex-linked cere colors may become easier to interpret in many mutations.</td>
+              <td>Usually smooth.</td>
+              <td>Highly active; often responsive to taming and training.</td>
+              <td>Step-up training, enrichment, gradual diet quality improvements.</td>
+              <td><span class="badge high">High</span> around the first-molt transition</td>
+            </tr>
+
+            <tr data-stage="Juvenile" data-bars="clear" data-eyes="forming">
+              <td class="age">4–6 months</td>
+              <td><span class="stage">Juvenile</span></td>
+              <td>Forehead is usually clearer after the first molt.</td>
+              <td>Iris ring may begin becoming distinguishable; timing varies.</td>
+              <td>Adult-like color.</td>
+              <td>Adult sex/reproductive coloration becomes more informative than it was in chicks.</td>
+              <td>Generally smooth.</td>
+              <td>Increasing independence and confidence.</td>
+              <td>Continue training, social interaction, exercise, varied diet.</td>
+              <td><span class="badge medium">Medium</span> because post-molt markers overlap</td>
+            </tr>
+
+            <tr data-stage="Young adult" data-bars="clear" data-eyes="forming">
+              <td class="age">6–8 months</td>
+              <td><span class="stage">Young adult</span></td>
+              <td>Adult-style clear forehead in normal-pattern birds.</td>
+              <td>A lighter iris ring may be developing and becoming easier to see.</td>
+              <td>Adult-like color.</td>
+              <td>Often shows mature sex-linked tendencies; breeding condition can alter female cere appearance.</td>
+              <td>Usually smooth.</td>
+              <td>Young adult behavior; sexual maturity may be reached.</td>
+              <td>Routine exercise, training, enrichment, preventive veterinary care.</td>
+              <td><span class="badge medium">Medium</span> for young-adult vs. older-adult separation</td>
+            </tr>
+
+            <tr data-stage="Young adult" data-bars="clear" data-eyes="light">
+              <td class="age">8–12 months</td>
+              <td><span class="stage">Young adult</span></td>
+              <td>Clear adult forehead.</td>
+              <td>Light gray/white iris ring is often clearly visible in birds whose mutation develops one.</td>
+              <td>Adult-like color.</td>
+              <td>Mature appearance; use mostly for sex/condition, not exact age.</td>
+              <td>Usually smooth.</td>
+              <td>Fully independent young adult.</td>
+              <td>Balanced diet, exercise, social time, routine health monitoring.</td>
+              <td><span class="badge medium">Medium</span> for “adult” confirmation, low for exact month</td>
+            </tr>
+
+            <tr data-stage="Adult" data-bars="clear" data-eyes="light">
+              <td class="age">1–3 years</td>
+              <td><span class="stage">Adult</span></td>
+              <td>Adult forehead pattern.</td>
+              <td>Established light iris ring in mutations that show it.</td>
+              <td>No useful age distinction.</td>
+              <td>Reflects sex, genetics and reproductive condition more than age.</td>
+              <td>May remain fairly smooth; individual variation is large.</td>
+              <td>Mature adult behavior.</td>
+              <td>Weight tracking, enrichment, quality diet, annual avian-vet checks.</td>
+              <td><span class="badge low">Low</span> for distinguishing one adult year from another</td>
+            </tr>
+
+            <tr data-stage="Adult" data-bars="clear" data-eyes="light">
+              <td class="age">3–5 years</td>
+              <td><span class="stage">Adult</span></td>
+              <td>Adult forehead pattern.</td>
+              <td>Adult iris appearance; no precise year signal.</td>
+              <td>No useful age distinction.</td>
+              <td>No precise age signal.</td>
+              <td>Texture can become rougher, but environment and health can affect appearance.</td>
+              <td>Middle-aged adult.</td>
+              <td>Watch weight, activity, feet, nails and changes from the bird’s normal baseline.</td>
+              <td><span class="badge low">Low</span> without records</td>
+            </tr>
+
+            <tr data-stage="Senior" data-bars="clear" data-eyes="variable">
+              <td class="age">5+ years</td>
+              <td><span class="stage">Senior</span></td>
+              <td>Adult forehead pattern; not a senior-specific marker.</td>
+              <td>Adult eye appearance; not a reliable senior-year marker.</td>
+              <td>No useful age distinction.</td>
+              <td>No useful age distinction.</td>
+              <td>May look rougher/scalier, but this is only a supporting clue and can reflect other causes.</td>
+              <td>Some birds become calmer or less active; changes should be judged against the individual bird.</td>
+              <td>Comfort, easy access to food/water, weight monitoring, prompt vet review for new changes.</td>
+              <td><span class="badge low">Low</span> for age; records matter most</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <article class="panel">
+        <h2>Marker reliability</h2>
+        <p>Use this hierarchy when clues disagree.</p>
+        <div class="legend">
+          <div><strong><span class="badge high">Higher value</span></strong><span class="muted">Hatch/breeder records; juvenile head bars before the first molt.</span></div>
+          <div><strong><span class="badge medium">Supporting</span></strong><span class="muted">Iris-ring development and very-young beak coloration.</span></div>
+          <div><strong><span class="badge low">Weak alone</span></strong><span class="muted">Cere color and foot texture for assigning a precise age.</span></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Important exceptions</h2>
+        <ul>
+          <li><strong>Color mutation matters.</strong> Some mutations can reduce, alter, or eliminate age clues such as normal forehead barring or a pale adult iris ring.</li>
+          <li><strong>Cere color is not a clock.</strong> It is affected by sex, mutation and reproductive condition.</li>
+          <li><strong>Adult ages overlap heavily.</strong> Once mature, appearance usually cannot separate a 2-year-old from a 4-year-old with confidence.</li>
+          <li><strong>Health can mimic “old age.”</strong> New lethargy, feather changes, weight loss or rough feet deserve health assessment rather than an age assumption.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Fast identification workflow</h2>
+      <ol>
+        <li><strong>Check records first:</strong> hatch date, breeder paperwork or a documented leg band beats visual estimation.</li>
+        <li><strong>Look at the forehead:</strong> strong bars reaching toward the cere support a pre-first-molt juvenile estimate in normally marked birds.</li>
+        <li><strong>Check the eyes:</strong> dark juvenile eyes vs. a developing/clear pale iris ring can support the age band, if the bird’s mutation follows the normal pattern.</li>
+        <li><strong>Use beak, cere and feet only as supporting evidence:</strong> they are less reliable for a precise age.</li>
+        <li><strong>Choose the broadest band that fits all clues:</strong> do not force an exact month when markers conflict.</li>
+      </ol>
+    </section>
+
+    <div class="source">
+      Core stages and care clues were compiled from and expanded on this guide:
+      <a href="https://furrycarehub.com/budgie-age-chart/">Budgie Age Chart: How to Tell Age by Months Easily</a>.
+    </div>
+
+    <footer>
+      Reference purpose only. This lookup estimates broad age bands from visible development markers; it is not a diagnostic tool and does not replace avian veterinary advice.
+    </footer>
+  </div>
+
+  <script>
+    const q = document.getElementById('q');
+    const stage = document.getElementById('stage');
+    const bars = document.getElementById('bars');
+    const eyes = document.getElementById('eyes');
+    const reset = document.getElementById('reset');
+    const rows = [...document.querySelectorAll('#ageTable tbody tr')];
+    const count = document.getElementById('count');
+
+    function filterRows(){
+      const query = q.value.trim().toLowerCase();
+      let visible = 0;
+
+      rows.forEach(row => {
+        const matchesQuery = !query || row.textContent.toLowerCase().includes(query);
+        const matchesStage = !stage.value || row.dataset.stage === stage.value;
+        const matchesBars = !bars.value || row.dataset.bars === bars.value;
+        const matchesEyes = !eyes.value || row.dataset.eyes === eyes.value;
+        const show = matchesQuery && matchesStage && matchesBars && matchesEyes;
+
+        row.classList.toggle('hide', !show);
+        if(show) visible++;
+      });
+
+      count.textContent = visible;
+    }
+
+    [q, stage, bars, eyes].forEach(el => el.addEventListener('input', filterRows));
+
+    reset.addEventListener('click', () => {
+      q.value = '';
+      stage.value = '';
+      bars.value = '';
+      eyes.value = '';
+      filterRows();
+      q.focus();
+    });
+  </script>
+</body>
+</html>
